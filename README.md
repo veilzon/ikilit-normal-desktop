@@ -54,6 +54,8 @@ Yedek adları çakışırsa zaman damgalı olabilir (`*.bak.YYYYMMDD-HHMMSS`); g
 
 ## Notlar
 
-- Paket güncellemesi gelirse `ikilit` paketinin `postinst` betiği servisi tekrar `enable` edebilir ve `50-ikilit.conf` dosyasını geri getirebilir. Güncelleme sonrası gerekirse betiği tekrar çalıştırın.
+- `ikilit-update.service` disable edildiği ve watchdog artık açılışta başlamadığı için (yeniden başlatma sonrası) i-Kilit'in kendi otomatik güncelleme mekanizması çalışmaz.
+- Ancak paket dışarıdan yeniden kurulur veya yükseltilirse (ör. yeni bir `.deb`'in elle `dpkg -i` ile kurulması ya da paket yöneticisi/başka bir güncelleyici tarafından `ikilit` paketinin güncellenmesi) `postinst` betiği `ikilit.service` ve `ikilit-update.service` servislerini tekrar `enable` eder; dpkg da `50-ikilit.conf` conffile'ını geri getirebilir. Böyle bir kurulum/yükseltme sonrası betiği tekrar çalıştırmak gerekebilir.
+- Betik çalıştırıldıktan sonra yeniden başlatmadan önce hâlâ çalışan watchdog (disable `--now` kullanılmadığı için) oturum süresince etkin kalabilir; bu yüzden değişikliğin tam oturması için yeniden başlatın.
 - Bu betik yalnızca yapılandırma değiştirir; `ikilit` paketini kaldırmaz, kullanıcı hesaplarına dokunmaz.
 - `light-locker.desktop` yönlendirmesi (divert) paket kaldırılana kadar yerinde kalır; masaüstünü kullanmaya engel değildir.
