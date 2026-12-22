@@ -6,7 +6,7 @@ Pardus / Pardus ETAP tahtalarda i-Kilit'i kaldırmadan devre dışı bırakıp L
 
 - `ikilit.service` ve `ikilit-update.service` servislerini açılıştan kaldırır (`systemctl disable`).
 - `/etc/lightdm/lightdm.conf.d/50-ikilit.conf` ve `55-ikilit-autologin.conf` dosyalarını `.bak` uzantısıyla yedekler.
-- Mevcut normal oturumu (`xfce`, `cinnamon`, `mate`, `lxqt`) otomatik bulur ve `/etc/lightdm/lightdm.conf.d/99-normal-session.conf` dosyasına `user-session` + `autologin-session` olarak yazar.
+- Mevcut normal oturumu (`xfce`, `cinnamon`, `mate`, `lxqt`) otomatik bulur; adayın gerçekten kurulu ve açılabilir olduğunu `xfce4-session`/`xfce4-panel`, `cinnamon-session`/`cinnamon` gibi komutlarla doğrular ve `/etc/lightdm/lightdm.conf.d/99-normal-session.conf` dosyasına `user-session` + `autologin-session` olarak yazar. `ikilit` / `i-kilit` içeren oturum adları dışlanır.
 - **LightDM'yi kapatmaz.**
 - Otomatik giriş bırakmaz; açılışta LightDM giriş ekranı gelir.
 - Değişikliklerin geçerli olması için yeniden başlatma gerekir.

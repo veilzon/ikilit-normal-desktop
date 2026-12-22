@@ -28,6 +28,31 @@ backup() {
 	echo "Yedeklendi: $f -> $b"
 }
 
+# Oturumun gerçekten kurulu ve açılabilir olduğunu komutlarla doğrula
+# (ikilit-session betiğinin kontrol mantığıyla aynı).
+session_ready() {
+	local name="${1,,}"
+	case "$name" in
+		xfce*)
+			command -v xfce4-session >/dev/null 2>&1 && command -v xfce4-panel >/dev/null 2>&1
+			;;
+		cinnamon*)
+			{ command -v cinnamon-session >/dev/null 2>&1 || command -v cinnamon-session-cinnamon >/dev/null 2>&1; } &&
+				command -v cinnamon >/dev/null 2>&1
+			;;
+		mate*)
+			command -v mate-session >/dev/null 2>&1 && command -v mate-panel >/dev/null 2>&1
+			;;
+		lxqt*)
+			{ command -v startlxqt >/dev/null 2>&1 || command -v lxqt-session >/dev/null 2>&1; } &&
+				command -v lxqt-panel >/dev/null 2>&1
+			;;
+		*)
+			return 1
+			;;
+	esac
+}
+
 # 1) ikilit servislerini açılıştan kaldır (LightDM'ye dokunma)
 systemctl disable ikilit.service 2>/dev/null || true
 systemctl disable ikilit-update.service 2>/dev/null || true
@@ -37,7 +62,10 @@ shopt -s nullglob
 avail=()
 for f in /usr/share/xsessions/*.desktop; do
 	n="$(basename "$f" .desktop)"
-	[ "$n" = "ikilit" ] && continue
+	# ikilit ve eski i-kilit / ikilit-* oturumlarını dışla
+	case "$n" in
+		*[Kk]ilit*) continue ;;
+	esac
 	avail+=("$n")
 done
 shopt -u nullglob
@@ -52,16 +80,29 @@ if [ -z "$SESSION" ]; then
 	for pref in xfce cinnamon mate lxqt; do
 		for n in "${avail[@]}"; do
 			case "$n" in
-				"$pref"*) SESSION="$n"; break 2 ;;
+				"$pref"*)
+					if session_ready "$n"; then
+						SESSION="$n"
+						break 2
+					fi
+					;;
 			esac
 		done
 	done
-	[ -n "$SESSION" ] || SESSION="${avail[0]}"
+	if [ -z "$SESSION" ]; then
+		echo "Hata: kurulu ve hazır bir normal oturum bulunamadı." >&2
+		echo "Mevcut oturumlar: ${avail[*]}" >&2
+		echo "Elle seçmek için: sudo bash $0 <oturum_adi>" >&2
+		exit 1
+	fi
 	echo "Normal oturum otomatik seçildi: $SESSION (mevcut: ${avail[*]})"
 else
 	if [ ! -f "/usr/share/xsessions/${SESSION}.desktop" ]; then
 		echo "Hata: /usr/share/xsessions/${SESSION}.desktop yok. Mevcut: ${avail[*]}" >&2
 		exit 1
+	fi
+	if ! session_ready "$SESSION"; then
+		echo "Uyarı: $SESSION için beklenen masaüstü komutlarından bazıları bulunamadı; yine de seçiliyor." >&2
 	fi
 fi
 
