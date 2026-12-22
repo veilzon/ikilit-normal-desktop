@@ -6,18 +6,21 @@ Pardus / Pardus ETAP tahtalarda i-Kilit'i kaldırmadan devre dışı bırakıp L
 
 - `ikilit.service` ve `ikilit-update.service` servislerini açılıştan kaldırır (`systemctl disable`).
 - `/etc/lightdm/lightdm.conf.d/50-ikilit.conf` ve `55-ikilit-autologin.conf` dosyalarını `.bak` uzantısıyla yedekler.
-- Mevcut normal oturumu (`xfce`, `cinnamon`, `mate`, `lxqt`) otomatik bulur; adayın gerçekten kurulu ve açılabilir olduğunu `xfce4-session`/`xfce4-panel`, `cinnamon-session`/`cinnamon` gibi komutlarla doğrular ve `/etc/lightdm/lightdm.conf.d/99-normal-session.conf` dosyasına `user-session` + `autologin-session` olarak yazar. `ikilit` / `i-kilit` içeren oturum adları dışlanır.
+- Mevcut normal oturumları (`xfce`, `cinnamon`, `mate`, `lxqt`) listeler; adayın gerçekten kurulu ve açılabilir olduğunu `xfce4-session`/`xfce4-panel`, `cinnamon-session`/`cinnamon` gibi komutlarla doğrular. Kullanıcıya numarayla seçim sorar ve seçilen oturumu `/etc/lightdm/lightdm.conf.d/99-normal-session.conf` dosyasına `user-session` + `autologin-session` olarak yazar. `ikilit` / `i-kilit` içeren oturum adları dışlanır.
+- **İnteraktiftir:** 4 adımı tek tek gösterir, her adım için onay ister; son özet onayı verilmeden hiçbir değişiklik uygulanmaz.
 - **LightDM'yi kapatmaz.**
 - Otomatik giriş bırakmaz; açılışta LightDM giriş ekranı gelir.
-- Değişikliklerin geçerli olması için yeniden başlatma gerekir.
+- Değişikliklerin geçerli olması için yeniden başlatma gerekir (betik sonunda sorar).
 
 ## Hızlı kurulum (curl)
+
+Betik soruları `/dev/tty` üzerinden okur; bu yüzden `curl | sudo bash` ile de etkileşimli çalışır, ama mutlaka bir terminalde çalıştırın:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/veilzon/ikilit-normal-desktop/main/ikilit-normal-desktop.sh | sudo bash
 ```
 
-Belirli bir oturumu açıkça seçmek için (örneğin Cinnamon):
+Varsayılan oturum seçimini önceden belirlemek için (örneğin Cinnamon):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/veilzon/ikilit-normal-desktop/main/ikilit-normal-desktop.sh | sudo bash -s -- cinnamon
